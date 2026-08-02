@@ -1,0 +1,30 @@
+services:
+  webapp:
+    build: .
+    image: phuwasitmrobotics/student-webapp:1.0
+    container_name: student-webapp
+    restart: unless-stopped
+    expose:
+      - "5000"
+    networks:
+      - appnet
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: student-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx:/etc/nginx/conf.d:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+      - ./certbot/www:/var/www/certbot
+    depends_on:
+      - webapp
+    networks:
+      - appnet
+
+networks:
+  appnet:
+    driver: bridge

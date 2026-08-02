@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}หน้าแรก | {{ s.name }}{% endblock %}
+{% block content %}
+<h1>{{ s.name }}</h1>
+<p class="subtitle">{{ s.name_en }}</p>
+
+<table>
+  <tr><th>รหัสนักศึกษา</th><td>{{ s.student_id }}</td></tr>
+  <tr><th>สาขาวิชา</th><td>{{ s.program }}</td></tr>
+  <tr><th>คณะ</th><td>{{ s.faculty }}</td></tr>
+  <tr><th>สถาบัน</th><td>{{ s.university }}</td></tr>
+  <tr><th>รายวิชา</th><td>{{ s.course }}</td></tr>
+  <tr><th>อีเมล</th><td><a href="mailto:{{ s.email }}">{{ s.email }}</a></td></tr>
+  <tr><th>GitHub</th><td><a href="{{ s.github }}">{{ s.github }}</a></td></tr>
+</table>
+
+<p>ยินดีต้อนรับสู่เว็บไซต์ส่วนตัว จัดทำขึ้นเพื่อประกอบการเรียนรายวิชา {{ s.course }}
+โดย deploy ผ่าน Docker บน AWS EC2 มี Nginx ทำหน้าที่ reverse proxy
+และมีระบบสำรองข้อมูลอัตโนมัติไปยัง AWS S3 วันละ 1 ครั้ง</p>
+
+<h2>องค์ประกอบของระบบ</h2>
+<ul>
+  <li><strong>Application</strong> — Python 3.11 + Flask ให้บริการผ่าน Gunicorn</li>
+  <li><strong>Reverse Proxy</strong> — Nginx รับ 80/443 และส่งต่อไปยังคอนเทนเนอร์แอป</li>
+  <li><strong>Container</strong> — Docker + Docker Compose</li>
+  <li><strong>Cloud</strong> — AWS EC2 (Ubuntu 22.04) ผูกกับ Elastic IP</li>
+  <li><strong>Backup</strong> — สคริปต์ shell + cron อัปโหลดขึ้น AWS S3 ทุกวัน 02:00 น.</li>
+</ul>
+
+<h2>หน้าเว็บทั้งหมด</h2>
+<div class="cards">
+  <a class="card" href="/">
+    <h3>หน้าแรก</h3>
+    <p>ชื่อ–สกุล รหัสนักศึกษา และข้อมูลเบื้องต้น</p>
+  </a>
+  <a class="card" href="/about">
+    <h3>เกี่ยวกับฉัน</h3>
+    <p>ข้อมูลส่วนตัว งานอดิเรก กีฬาที่ชอบ และทักษะ</p>
+  </a>
+  <a class="card" href="/myresearch">
+    <h3>งานวิจัยที่สนใจ</h3>
+    <p>หัวข้อวิจัยที่สนใจ พร้อมรายละเอียดมากกว่า 500 คำ</p>
+  </a>
+</div>
+{% endblock %}
