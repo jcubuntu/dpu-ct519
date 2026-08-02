@@ -15,7 +15,7 @@ export PATH="/usr/local/bin:/usr/bin:/bin"
 # ---------- ตั้งค่า ----------
 # APP_DIR อ้างอิงจากตำแหน่งของสคริปต์เอง (scripts/ -> โฟลเดอร์โปรเจกต์)
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BUCKET="${BACKUP_BUCKET:-student-webapp-backup-66000000}"   # TODO: ใส่ชื่อ bucket จริง
+BUCKET="${BACKUP_BUCKET:-student-webapp-backup-68130221}"  #ไปใส่ชื่อ ฺฺBucket
 REGION="${AWS_REGION:-ap-southeast-1}"
 TMP_DIR="/tmp/webapp-backup"
 LOG_FILE="/var/log/webapp-backup.log"
