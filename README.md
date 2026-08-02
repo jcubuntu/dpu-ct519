@@ -3,13 +3,11 @@
 เว็บแอปพลิเคชันส่วนบุคคล 3 หน้า Deploy ด้วย Docker บน AWS EC2
 พร้อมระบบสำรองข้อมูลอัตโนมัติขึ้น AWS S3 ทุกวัน
 
-**เว็บไซต์จริง:** https://yourdomain.com <!-- TODO -->
-**Docker Hub:** https://hub.docker.com/r/yourdockerhubuser/student-webapp <!-- TODO -->
-**GitHub:** https://github.com/yourusername/dpu-ct519 <!-- TODO -->
+**เว็บไซต์จริง:** https://ct519.makerrobotics.co.th
+**Docker Hub:** https://hub.docker.com/r/phuwasitmrobotics/student-webapp
+**GitHub:** https://github.com/jcubuntu/dpu-ct519
 
-| ผู้จัดทำ | รหัสนักศึกษา | รายวิชา |
-|---|---|---|
-| นายภูวสิษฏ์ เอี่ยมสร้อยงาม (Phuwasit Eiamsouyngam) | 66000000 <!-- TODO --> | CT519 Cloud Computing |
+นายภูวสิษฏ์ เอี่ยมสวยงาม (Phuwasit Eiamsouyngam) | 68130221  | CT519 Cloud Computing |
 
 ---
 
@@ -18,7 +16,7 @@
 ```
                     ผู้ใช้ (Browser)
                           |
-                  https://yourdomain.com
+                  https://ct519.makerrobotics.co.th
                           |
                    [ DNS Provider ]
                 A Record -> Elastic IP
@@ -96,8 +94,6 @@ python app.py
 # เปิด http://127.0.0.1:5000/
 ```
 
-> macOS: พอร์ต 5000 มักถูก AirPlay Receiver ยึดไว้ ถ้าเจอ `Address already in use`
-> ให้ปิด System Settings → General → AirDrop & Handoff → AirPlay Receiver หรือรันพอร์ตอื่น
 
 **แบบ Docker**
 
@@ -121,18 +117,18 @@ docker compose down
 ## 5. การสร้างและ Push Docker Image
 
 ```bash
-docker login -u yourdockerhubuser
-docker tag student-webapp:1.0 yourdockerhubuser/student-webapp:1.0
-docker tag student-webapp:1.0 yourdockerhubuser/student-webapp:latest
-docker push yourdockerhubuser/student-webapp:1.0
-docker push yourdockerhubuser/student-webapp:latest
+docker login -u phuwasitmrobotics
+docker tag student-webapp:1.0 phuwasitmrobotics/student-webapp:1.0
+docker tag student-webapp:1.0 phuwasitmrobotics/student-webapp:latest
+docker push phuwasitmrobotics/student-webapp:1.0
+docker push phuwasitmrobotics/student-webapp:latest
 ```
 
-เครื่อง Apple Silicon (M1/M2/M3) ต้อง build ให้ตรงสถาปัตยกรรมของ EC2 (x86_64):
+ผมใช้เครื่อง Apple Silicon (M1/M2/M3) ต้อง build ให้ตรงสถาปัตยกรรมของ EC2 (x86_64):
 
 ```bash
 docker buildx build --platform linux/amd64 \
-  -t yourdockerhubuser/student-webapp:1.0 --push .
+  -t phuwasitmrobotics/student-webapp:1.0 --push .
 ```
 
 ## 6. การจดโดเมนและตั้งค่า DNS
@@ -142,14 +138,13 @@ docker buildx build --platform linux/amd64 \
 | A | `@` | Elastic IP ของ EC2 | 300 |
 | A | `www` | Elastic IP ของ EC2 | 300 |
 
-ตรวจสอบ: `dig @8.8.8.8 +short yourdomain.com` ต้องได้ Elastic IP
-(ถ้าใช้ Cloudflare ให้ตั้ง Proxy status = **DNS only** ระหว่างขอใบรับรอง SSL)
+ตรวจสอบ: `dig @8.8.8.8 +short ct519.makerrobotics.co.th` ต้องได้ Elastic IP
 
 ## 7. การ Deploy ขึ้น AWS EC2
 
 ```bash
 # 1) SSH เข้าเครื่อง
-ssh -i ~/Downloads/student-key.pem ubuntu@<ELASTIC_IP>
+ssh -i ~/Downloads/DPUTestKey.pem ubuntu@<ELASTIC_IP>
 
 # 2) ติดตั้ง Docker
 curl -fsSL https://get.docker.com -o get-docker.sh && sudo sh get-docker.sh
@@ -158,7 +153,7 @@ sudo systemctl enable docker
 
 # 3) ดึงโค้ดและรัน
 sudo apt install -y git
-git clone https://github.com/yourusername/dpu-ct519.git
+git clone https://github.com/jcubuntu/dpu-ct519.git
 cd dpu-ct519
 nano nginx/default.conf          # แก้ server_name เป็นโดเมนจริง
 docker compose up -d --build
@@ -179,12 +174,12 @@ docker run --rm \
   -v "$PWD/certbot/conf:/etc/letsencrypt" \
   -v "$PWD/certbot/www:/var/www/certbot" \
   certbot/certbot certonly --webroot -w /var/www/certbot \
-  -d yourdomain.com -d www.yourdomain.com \
-  --email your-email@example.com --agree-tos --no-eff-email
+  -d ct519.makerrobotics.co.th \
+  --email phuwasit@makerrobotics.co.th --agree-tos --no-eff-email
 
-cp nginx/default-ssl.conf.example nginx/default.conf   # แก้โดเมนให้ถูกต้องก่อน
+cp nginx/default-ssl.conf.example nginx/default.conf
 docker compose restart nginx
-curl -I https://yourdomain.com
+curl -I https://ct519.makerrobotics.co.th
 ```
 
 ต่ออายุอัตโนมัติ (ใบรับรองอายุ 90 วัน) — เพิ่มใน `crontab -e`:
@@ -195,15 +190,15 @@ curl -I https://yourdomain.com
 
 ## 9. ระบบสำรองข้อมูลขึ้น S3
 
-- **Bucket:** `student-webapp-backup-66000000` (ap-southeast-1), Block Public Access เปิดครบ, Versioning = Enable
+- **Bucket:** `student-webapp-backup-68130221` (ap-southeast-1), Block Public Access เปิดครบ, Versioning = Enable
 - **ความถี่:** ทุกวัน 02:00 น. (Asia/Bangkok) ผ่าน cron
 - **สิทธิ์:** IAM Role `EC2-S3-Backup-Role` ผูกกับ instance — **ไม่มี access key อยู่ในโค้ด**
 - **Lifecycle:** ย้ายไป Glacier Instant Retrieval ที่ 30 วัน, ลบที่ 180 วัน
 - **สคริปต์:** `scripts/backup_to_s3.sh`
 
 สิ่งที่สคริปต์ทำ: บีบอัดโปรเจกต์ทั้งก้อนเป็น `.tar.gz` → สร้าง SHA-256 checksum →
-อัปโหลดขึ้น `s3://<bucket>/backups/YYYY/MM/` → `aws s3 sync` โฟลเดอร์ `templates/` และ `static/`
-ไปที่ `s3://<bucket>/latest/` → ลบไฟล์ชั่วคราวที่เก่ากว่า 3 วัน
+อัปโหลดขึ้น `s3://student-webapp-backup-68130221/backups/YYYY/MM/` → `aws s3 sync` โฟลเดอร์ `templates/` และ `static/`
+ไปที่ `s3://student-webapp-backup-68130221/latest/` → ลบไฟล์ชั่วคราวที่เก่ากว่า 3 วัน
 
 **ติดตั้งบน EC2**
 
@@ -215,7 +210,7 @@ sudo timedatectl set-timezone Asia/Bangkok
 sudo systemctl restart cron
 
 ./scripts/backup_to_s3.sh          # ทดสอบด้วยมือ 1 ครั้ง
-aws s3 ls s3://student-webapp-backup-66000000/backups/ --recursive --human-readable
+aws s3 ls s3://student-webapp-backup-68130221/backups/ --recursive --human-readable
 ```
 
 **ตั้ง cron** (`crontab -e`)
@@ -228,7 +223,7 @@ aws s3 ls s3://student-webapp-backup-66000000/backups/ --recursive --human-reada
 **วิธีกู้คืน (Restore)**
 
 ```bash
-aws s3 ls s3://student-webapp-backup-66000000/backups/2026/08/
+aws s3 ls s3://student-webapp-backup-68130221/backups/2026/08/
 aws s3 cp s3://.../webapp-backup-2026-08-02_020000.tar.gz .
 aws s3 cp s3://.../webapp-backup-2026-08-02_020000.tar.gz.sha256 .
 sha256sum -c webapp-backup-2026-08-02_020000.tar.gz.sha256
